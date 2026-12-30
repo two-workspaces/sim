@@ -6,7 +6,7 @@
 
 ## About Hosting Sim
 
-This template runs the full Sim stack, version 0.9.73, as six Railway services from Sim's official images:
+This template runs the full Sim stack, version 0.9.92, as six Railway services from Sim's official images:
 
 | Service | What it does |
 |---|---|
@@ -21,7 +21,7 @@ What's set up for you:
 
 - **Only you can sign up.** Sim's default lets anyone with the URL create an account. Here, only the email you enter at deploy time (`SIM_ADMIN_EMAIL`) can sign up or sign in. Everyone else gets "Access restricted".
 - **All secrets are generated.** That covers session signing, credential encryption, API-key encryption, the internal service secret and the cron secret. The services that need a secret reference it from Sim, so nothing has to be copied by hand.
-- **Pinned versions.** All four Sim images are pinned to `v0.9.81`, so a redeploy never upgrades one service ahead of the others.
+- **Pinned versions.** All four Sim images are pinned to `v0.9.92`, so a redeploy never upgrades one service ahead of the others.
 
 ## Common Use Cases
 
@@ -66,13 +66,17 @@ Schedule and webhook triggers work as soon as a workflow is deployed. The Cron s
 
 **Upgrade.** Change the image tag on Sim, Realtime, Migrations and Cron to the same new version (see [releases](https://github.com/simstudioai/sim/releases)), and deploy Migrations first. On first boot Realtime restarts a couple of times until Migrations has finished. That's expected.
 
+**Upgrading from v0.9.81 or older.** Before you change the tags, add `ENCRYPTION_KEY` to the Realtime service with the value `${{Sim.ENCRYPTION_KEY}}`. Sim now encrypts the keys and tokens you type into workflow blocks, and without this variable live editing can't open those workflows. Back up Postgres first, and don't go back below v0.9.84 afterwards: older versions can't read the encrypted values.
+
+If you turned on permission groups (`ACCESS_CONTROL_ENABLED`), a group now applies to everyone in the workspaces it lists, and its member list is removed. A workspace can be in only one group, so take it out of any second group before you upgrade, or Migrations stops with an error.
+
 **Variables to know.**
 
 - `ENCRYPTION_KEY`, `API_ENCRYPTION_KEY`: never change these after the first deploy, or saved credentials and API keys can't be decrypted.
 - `ALLOWED_LOGIN_EMAILS` / `ALLOWED_LOGIN_DOMAINS`: who can sign up and sign in. Remove both to open sign-up to anyone.
 - `OLLAMA_URL`: point it at an Ollama server to use local models.
 
-**Memory.** Measured on Railway: about 1.5 GB idle across all six services, most of it the Sim app (about 1.2 GB), with a brief peak near 2.5 GB while it boots. Use the Hobby plan or above.
+**Memory.** Measured on Railway: about 2 GB across all six services after light use, most of it the Sim app (about 1.8 GB), with peaks near 2.5 GB. Use the Hobby plan or above.
 
 ## Why Deploy Sim on Railway?
 
